@@ -17,7 +17,7 @@ export function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="flex h-18 items-center justify-between px-6 md:h-22 md:px-16">
+    <header className="relative z-20 flex h-18 items-center justify-between px-6 md:h-22 md:px-16">
       <Link href="/" className="text-sm font-medium">
         5 Face Cube
       </Link>
