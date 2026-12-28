@@ -10,3 +10,6 @@ export const faceColors = {
 } as const;
 
 export type Face = keyof typeof faceColors;
+
+// A sticker that nobody has painted yet.
+export const blankColor = "#2a2a2e";

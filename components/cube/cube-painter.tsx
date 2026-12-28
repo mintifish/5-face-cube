@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { faceColors } from "./colors";
+import { CubeScene } from "./cube-scene";
+import {
+  blankBoxes,
+  randomMoves,
+  solvedBoxes,
+  type CubeState,
+} from "./moves";
+import { PaintPanel } from "./paint-panel";
+
+// Holds what the cube and the panel both need to know:
+// the cube itself, and the colour you are painting with.
+export function CubePainter() {
+  const [cube, setCube] = useState<CubeState>({ boxes: blankBoxes, queue: [] });
+  const [selected, setSelected] = useState<string>(faceColors.down);
+
+  function clear() {
+    setCube({ boxes: blankBoxes, queue: [] });
+  }
+
+  // Start from a solved cube and mix it up, so the result can always be solved.
+  function scramble() {
+    setCube({ boxes: solvedBoxes, queue: randomMoves(20) });
+  }
+
+  return (
+    <>
+      <div className="relative min-h-96 flex-1 overflow-hidden rounded-3xl border bg-card">
+        <CubeScene cube={cube} setCube={setCube} selected={selected} />
+      </div>
+      <PaintPanel
+        boxes={cube.boxes}
+        selected={selected}
+        onSelect={setSelected}
+        onScramble={scramble}
+        onClear={clear}
+      />
+    </>
+  );
+}

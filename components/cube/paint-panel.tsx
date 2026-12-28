@@ -1,9 +1,9 @@
-"use client";
-
-import { useState } from "react";
+import { ArrowRightIcon, ShuffleIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { faceColors } from "./colors";
+import { blankColor, faceColors } from "./colors";
 import { Progress } from "@/components/ui/progress";
+import { countStickers, type Box } from "./moves";
 
 const paints = [
   { name: "White", color: faceColors.down },
@@ -14,9 +14,25 @@ const paints = [
   { name: "Orange", color: faceColors.right },
 ];
 
-export function PaintPanel() {
-  const painted = 13;
-  const [selected, setSelected] = useState("White");
+// 8 of each colour, not 9: the centres are already there.
+function leftText(left: number) {
+  return left < 0 ? `${-left} too many` : `${left} left`;
+}
+
+export function PaintPanel({
+  boxes,
+  selected,
+  onSelect,
+  onScramble,
+  onClear,
+}: {
+  boxes: Box[];
+  selected: string;
+  onSelect: (color: string) => void;
+  onScramble: () => void;
+  onClear: () => void;
+}) {
+  const painted = 48 - countStickers(boxes, blankColor);
 
   return (
     <div className="flex w-full flex-col gap-6 lg:w-88">
@@ -35,13 +51,13 @@ export function PaintPanel() {
         aria-label="Colour to paint with"
         value={selected}
         // Clicking the selected colour again sends "", so we keep the old one.
-        onValueChange={(name) => name && setSelected(name)}
+        onValueChange={(color) => color && onSelect(color)}
         className="grid w-full grid-cols-2"
       >
         {paints.map((paint) => (
           <ToggleGroupItem
             key={paint.name}
-            value={paint.name}
+            value={paint.color}
             className="h-auto justify-start gap-3 rounded-[16px] p-2 text-left data-[state=on]:border-foreground"
           >
             <span
@@ -50,7 +66,9 @@ export function PaintPanel() {
             />
             <span className="flex flex-col">
               <span>{paint.name}</span>
-              <span className="font-normal text-muted-foreground">8 left</span>
+              <span className="font-normal text-muted-foreground">
+                {leftText(8 - countStickers(boxes, paint.color))}
+              </span>
             </span>
           </ToggleGroupItem>
         ))}
@@ -61,6 +79,23 @@ export function PaintPanel() {
           <span>{painted} of 48</span>
         </div>
         <Progress value={(painted / 48) * 100} />
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {/* Does nothing yet: the solver comes later. */}
+        <Button size="lg" disabled={painted < 48}>
+          Solve
+          <ArrowRightIcon data-icon="inline-end" />
+        </Button>
+        <div className="flex gap-3">
+          <Button variant="outline" className="flex-1" onClick={onScramble}>
+            Scramble for me
+            <ShuffleIcon data-icon="inline-end" />
+          </Button>
+          <Button variant="ghost" onClick={onClear}>
+            Clear
+          </Button>
+        </div>
       </div>
     </div>
   );

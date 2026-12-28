@@ -1,21 +1,34 @@
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import type { Group } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Face } from "./colors";
 import {
   applyMove,
   axisOf,
+  directions,
+  faces,
+  isCentre,
   isOnFace,
-  solvedBoxes,
+  paintSticker,
   turnDirection,
   type Box,
-  type Move,
+  type CubeState,
   type Vector,
 } from "./moves";
 
-// How long one turn takes, in seconds.
+// How long one turn takes, in seconds. Faster while more moves are waiting.
 const TURN_TIME = 0.4;
+const FAST_TURN_TIME = 0.15;
+
+// Set to true to turn the cube with the keyboard.
+const keysEnabled = false;
 
 // Which key turns which side. Hold Shift to turn it the other way.
 const keys: Record<string, Face> = {
@@ -33,50 +46,82 @@ const boxShape = new RoundedBoxGeometry(0.98, 0.98, 0.98, 4, 0.08);
 const stickerShape = new RoundedBoxGeometry(0.94, 0.94, 0.94, 4, 0.15);
 
 // One coloured sticker: a slightly smaller box that sticks out of the black one.
-function Sticker({ position, color }: { position: Vector; color: string }) {
+function Sticker({
+  position,
+  color,
+  onPress,
+  onDrag,
+}: {
+  position: Vector;
+  color: string;
+  onPress: () => void;
+  onDrag: () => void;
+}) {
   return (
-    <mesh geometry={stickerShape} position={position}>
+    <mesh
+      geometry={stickerShape}
+      position={position}
+      onPointerDown={onPress}
+      onPointerMove={onDrag}
+    >
       <meshStandardMaterial color={color} roughness={0.35} />
     </mesh>
   );
 }
 
 // One of the 27 small boxes. It only gets stickers on the sides that face outwards.
-function Cubie({ position, colors }: Box) {
-  const [x, y, z] = position;
+function Cubie({
+  box,
+  painting,
+  onPaint,
+}: {
+  box: Box;
+  painting: boolean;
+  onPaint: (box: Box, face: Face) => void;
+}) {
+  const outsideFaces = faces.filter((face) => isOnFace(box, face));
 
   return (
-    <group position={position}>
+    <group position={box.position}>
       <mesh geometry={boxShape}>
         <meshStandardMaterial color="#0a0a0b" roughness={0.3} />
       </mesh>
 
-      {/* x: right and left */}
-      {x === 1 && <Sticker position={[0.05, 0, 0]} color={colors.right} />}
-      {x === -1 && <Sticker position={[-0.05, 0, 0]} color={colors.left} />}
+      {outsideFaces.map((face) => {
+        // Push the sticker a little towards the side it belongs to.
+        const [x, y, z] = directions[face];
 
-      {/* y: up and down */}
-      {y === 1 && <Sticker position={[0, 0.05, 0]} color={colors.up} />}
-      {y === -1 && <Sticker position={[0, -0.05, 0]} color={colors.down} />}
-
-      {/* z: front and back */}
-      {z === 1 && <Sticker position={[0, 0, 0.05]} color={colors.front} />}
-      {z === -1 && <Sticker position={[0, 0, -0.05]} color={colors.back} />}
+        return (
+          <Sticker
+            key={face}
+            position={[x * 0.05, y * 0.05, z * 0.05]}
+            color={box.colors[face]}
+            onPress={() => onPaint(box, face)}
+            onDrag={() => painting && onPaint(box, face)}
+          />
+        );
+      })}
     </group>
   );
 }
 
-export function Cube() {
-  // boxes: the cube as it is now. queue: the moves still waiting to be turned.
-  const [cube, setCube] = useState({
-    boxes: solvedBoxes,
-    queue: [] as Move[],
-  });
+export function Cube({
+  cube,
+  setCube,
+  selected,
+  painting,
+  setPainting,
+}: {
+  cube: CubeState;
+  setCube: Dispatch<SetStateAction<CubeState>>;
+  selected: string; // the colour to paint with
+  painting: boolean; // true while the pointer is held down on the cube
+  setPainting: (painting: boolean) => void;
+}) {
   const move = cube.queue[0];
 
   const turningSide = useRef<Group>(null);
   const progress = useRef(0);
-  const keysEnabled = false;
 
   // Every key press adds a move to the end of the queue.
   useEffect(() => {
@@ -95,7 +140,29 @@ export function Cube() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [setCube]);
+
+  // Letting go anywhere on the page stops the painting.
+  useEffect(() => {
+    const stop = () => setPainting(false);
+
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+  }, [setPainting]);
+
+  function paint(box: Box, face: Face) {
+    // Not while a side is turning, not on a centre, and not if it already has this colour.
+    if (move || isCentre(box) || box.colors[face] === selected) return;
+
+    setCube((cube) => ({
+      ...cube,
+      boxes: paintSticker(cube.boxes, box, face, selected),
+    }));
+  }
 
   // When the next move begins, start again from 0, before anything is drawn.
   useLayoutEffect(() => {
@@ -107,7 +174,8 @@ export function Cube() {
     if (!turningSide.current || !move) return;
     if (progress.current === 1) return;
 
-    progress.current = Math.min(progress.current + delta / TURN_TIME, 1);
+    const turnTime = cube.queue.length > 1 ? FAST_TURN_TIME : TURN_TIME;
+    progress.current = Math.min(progress.current + delta / turnTime, 1);
 
     // Speed curve: slow start, fast middle, slow end.
     const t = progress.current;
@@ -131,17 +199,26 @@ export function Cube() {
   );
   const restBoxes = cube.boxes.filter((box) => !turningBoxes.includes(box));
 
-  return (
-    <group>
-      {restBoxes.map((box) => (
-        <Cubie key={box.position.join(",")} {...box} />
-      ))}
+  const drawBox = (box: Box) => (
+    <Cubie
+      key={box.position.join(",")}
+      box={box}
+      painting={painting}
+      onPaint={paint}
+    />
+  );
 
-      <group ref={turningSide}>
-        {turningBoxes.map((box) => (
-          <Cubie key={box.position.join(",")} {...box} />
-        ))}
-      </group>
+  return (
+    <group
+      onPointerDown={(event) => {
+        // Only the front of the cube, not the stickers behind it.
+        event.stopPropagation();
+        setPainting(true);
+      }}
+      onPointerMove={(event) => event.stopPropagation()}
+    >
+      {restBoxes.map(drawBox)}
+      <group ref={turningSide}>{turningBoxes.map(drawBox)}</group>
     </group>
   );
 }
