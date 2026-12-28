@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: var(--font-sans);
+    --font-mono: var(--font-geist-mono);
+    --color-blueprint: var(--blueprint);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Colours from the Figma "Style rules" page. The site is dark only. */
+:root {
+    color-scheme: dark;
+    --background: #040405;
+    --foreground: #edece8;
+    --card: #0c0c0e;
+    --card-foreground: #edece8;
+    --popover: #0c0c0e;
+    --popover-foreground: #edece8;
+    --primary: #edece8;
+    --primary-foreground: #0a0a0b;
+    --secondary: #19191c;
+    --secondary-foreground: #edece8;
+    --muted: #19191c;
+    --muted-foreground: #94949b;
+    --accent: #19191c;
+    --accent-foreground: #edece8;
+    --destructive: #ff6b6b;
+    --border: rgb(255 255 255 / 10%);
+    --input: rgb(255 255 255 / 10%);
+    --ring: #94949b;
+    --blueprint: #0c3486;
+    --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
