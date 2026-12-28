@@ -23,12 +23,16 @@ export function PaintPanel({
   boxes,
   selected,
   onSelect,
+  canSolve,
+  onSolve,
   onScramble,
   onClear,
 }: {
   boxes: Box[];
   selected: string;
   onSelect: (color: string) => void;
+  canSolve: boolean;
+  onSolve: () => void;
   onScramble: () => void;
   onClear: () => void;
 }) {
@@ -82,8 +86,7 @@ export function PaintPanel({
       </div>
 
       <div className="flex flex-col gap-3">
-        {/* Does nothing yet: the solver comes later. */}
-        <Button size="lg" disabled={painted < 48}>
+        <Button size="lg" disabled={!canSolve} onClick={onSolve}>
           Solve
           <ArrowRightIcon data-icon="inline-end" />
         </Button>

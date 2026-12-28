@@ -10,10 +10,10 @@ import type { Group } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Face } from "./colors";
 import {
-  applyMove,
   axisOf,
   directions,
   faces,
+  finishMove,
   isCentre,
   isOnFace,
   paintSticker,
@@ -161,6 +161,7 @@ export function Cube({
     setCube((cube) => ({
       ...cube,
       boxes: paintSticker(cube.boxes, box, face, selected),
+      history: [], // it's a different cube now, so the old moves don't fit
     }));
   }
 
@@ -186,11 +187,9 @@ export function Cube({
     turningSide.current.rotation[axis] = angle;
 
     // Finished: save the new colours and take this move out of the queue.
+    // If the queue was just replaced (Clear or Scramble), leave the new one alone.
     if (t === 1) {
-      setCube((cube) => ({
-        boxes: applyMove(cube.boxes, move),
-        queue: cube.queue.slice(1),
-      }));
+      setCube((cube) => (cube.queue[0] === move ? finishMove(cube) : cube));
     }
   });
 

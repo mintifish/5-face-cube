@@ -8,8 +8,10 @@ export type Colors = Record<Face, string>;
 export type Box = { position: Vector; colors: Colors };
 export type Move = { face: Face; reverse: boolean };
 
-// boxes: the cube as it is now. queue: the moves still waiting to be turned.
-export type CubeState = { boxes: Box[]; queue: Move[] };
+// boxes: the cube as it is now.
+// queue: the moves still waiting to be turned.
+// history: the moves made since the cube was solved. Empty if we don't know them.
+export type CubeState = { boxes: Box[]; queue: Move[]; history: Move[] };
 
 // Which way each face points, as [x, y, z].
 export const directions: Record<Face, Vector> = {
@@ -139,4 +141,26 @@ export function randomMoves(amount: number): Move[] {
     moves.push({ face, reverse: Math.random() < 0.5 });
   }
   return moves;
+}
+
+// The way back: the last move first, and every move the other way round.
+export function reverseMoves(moves: Move[]): Move[] {
+  return moves
+    .map((move) => ({ ...move, reverse: !move.reverse }))
+    .reverse();
+}
+
+// Turns the first move in the queue, and remembers it in the history.
+export function finishMove(cube: CubeState): CubeState {
+  const [move, ...queue] = cube.queue;
+  const last = cube.history.at(-1);
+
+  // A move that undoes the last one takes it out of the history again.
+  // That's why the history is empty when the cube is solved.
+  const undoesLast = last?.face === move.face && last.reverse !== move.reverse;
+  const history = undoesLast
+    ? cube.history.slice(0, -1)
+    : [...cube.history, move];
+
+  return { boxes: applyMove(cube.boxes, move), queue, history };
 }
