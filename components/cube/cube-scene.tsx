@@ -8,7 +8,7 @@ import { Cube } from "./cube";
 export function CubeScene() {
   return (
     <div className="absolute inset-0">
-      <Canvas camera={{ position: [4, 3.5, 5], fov: 40 }}>
+      <Canvas camera={{ position: [5, 4, 6.5], fov: 40 }}>
         <ambientLight intensity={1} />
         <directionalLight position={[4, 6, 5]} intensity={3} />
         <directionalLight position={[-6, 3, -4]} intensity={1.5} />
