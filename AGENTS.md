@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Interface rules
+
+- **Disabled buttons show the crossed-out cursor.** When a button can't be clicked yet (for example `Solve` before the whole cube is painted), hovering over it must change the mouse to the crossed-out circle: `disabled:cursor-not-allowed`. Don't use `disabled:pointer-events-none`, because it hides the cursor change. A disabled button must not react to hover in any other way. shadcn components come with `disabled:pointer-events-none`, so fix this whenever you add or update one in `components/ui`.
