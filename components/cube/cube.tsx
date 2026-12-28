@@ -1,6 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Group } from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Face } from "./colors";
 import {
   applyMove,
@@ -26,20 +27,16 @@ const keys: Record<string, Face> = {
   b: "back",
 };
 
-// One coloured sticker: a very thin box.
-function Sticker({
-  position,
-  size,
-  color,
-}: {
-  position: Vector;
-  size: Vector;
-  color: string;
-}) {
+// Two shapes, made once and shared by the whole cube.
+// The numbers are: width, height, depth, smoothness, corner radius.
+const boxShape = new RoundedBoxGeometry(0.98, 0.98, 0.98, 4, 0.08);
+const stickerShape = new RoundedBoxGeometry(0.94, 0.94, 0.94, 4, 0.15);
+
+// One coloured sticker: a slightly smaller box that sticks out of the black one.
+function Sticker({ position, color }: { position: Vector; color: string }) {
   return (
-    <mesh position={position}>
-      <boxGeometry args={size} />
-      <meshStandardMaterial color={color} />
+    <mesh geometry={stickerShape} position={position}>
+      <meshStandardMaterial color={color} roughness={0.35} />
     </mesh>
   );
 }
@@ -50,58 +47,21 @@ function Cubie({ position, colors }: Box) {
 
   return (
     <group position={position}>
-      <mesh>
-        <boxGeometry args={[0.95, 0.95, 0.95]} />
-        <meshStandardMaterial color="#0a0a0b" />
+      <mesh geometry={boxShape}>
+        <meshStandardMaterial color="#0a0a0b" roughness={0.3} />
       </mesh>
 
       {/* x: right and left */}
-      {x === 1 && (
-        <Sticker
-          position={[0.48, 0, 0]}
-          size={[0.02, 0.8, 0.8]}
-          color={colors.right}
-        />
-      )}
-      {x === -1 && (
-        <Sticker
-          position={[-0.48, 0, 0]}
-          size={[0.02, 0.8, 0.8]}
-          color={colors.left}
-        />
-      )}
+      {x === 1 && <Sticker position={[0.05, 0, 0]} color={colors.right} />}
+      {x === -1 && <Sticker position={[-0.05, 0, 0]} color={colors.left} />}
 
       {/* y: up and down */}
-      {y === 1 && (
-        <Sticker
-          position={[0, 0.48, 0]}
-          size={[0.8, 0.02, 0.8]}
-          color={colors.up}
-        />
-      )}
-      {y === -1 && (
-        <Sticker
-          position={[0, -0.48, 0]}
-          size={[0.8, 0.02, 0.8]}
-          color={colors.down}
-        />
-      )}
+      {y === 1 && <Sticker position={[0, 0.05, 0]} color={colors.up} />}
+      {y === -1 && <Sticker position={[0, -0.05, 0]} color={colors.down} />}
 
       {/* z: front and back */}
-      {z === 1 && (
-        <Sticker
-          position={[0, 0, 0.48]}
-          size={[0.8, 0.8, 0.02]}
-          color={colors.front}
-        />
-      )}
-      {z === -1 && (
-        <Sticker
-          position={[0, 0, -0.48]}
-          size={[0.8, 0.8, 0.02]}
-          color={colors.back}
-        />
-      )}
+      {z === 1 && <Sticker position={[0, 0, 0.05]} color={colors.front} />}
+      {z === -1 && <Sticker position={[0, 0, -0.05]} color={colors.back} />}
     </group>
   );
 }
