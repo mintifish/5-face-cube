@@ -5,9 +5,17 @@
 
 export function Cube() {
   return (
-    <mesh position={[0, 0, 0]}>
-      <boxGeometry args={[0.95, 0.95, 0.95]} />
-      <meshStandardMaterial color="#17a352" />
-    </mesh>
+    <group>
+      {[-1, 0, 1].map((z) =>
+        [-1, 0, 1].map((y) =>
+          [-1, 0, 1].map((x) => (
+            <mesh key={x + y + z} position={[x, y, z]}>
+              <boxGeometry args={[0.95, 0.95, 0.95]} />
+              <meshStandardMaterial color="#17a352" />
+            </mesh>
+          )),
+        ),
+      )}
+    </group>
   );
 }
