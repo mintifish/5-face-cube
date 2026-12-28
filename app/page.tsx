@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 export default function HomePage() {
   return (
     // Pulled up by the height of the menu, so the picture starts behind it.
-    <div className="-mt-18 md:-mt-22">
-      {/* Stays still while you scroll */}
-      <section className="sticky top-0 flex h-dvh flex-col justify-end px-6 pb-16 md:px-16">
+    <div className="relative -mt-18 md:-mt-22">
+      {/* The picture stays still while you scroll, and gets darker. See .hero-picture in globals.css */}
+      <div className="hero-picture sticky top-0 h-dvh">
         <Image
           src="/images/robot-hero.webp"
           alt=""
@@ -17,8 +17,12 @@ export default function HomePage() {
           decoding="sync" // show it together with the text, not a moment later
           // Sent as it is: shrinking it turns the dark background into blocks.
           unoptimized
-          className="-z-10 object-cover"
+          className="object-cover"
         />
+      </div>
+
+      {/* The text moves up with the page and fades out. See .hero-text in globals.css */}
+      <section className="hero-text absolute inset-x-0 top-0 flex h-dvh flex-col justify-end px-6 pb-16 md:px-16">
         <div className="flex flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
           <h1 className="text-[15.5vw] leading-[0.9] font-bold tracking-tighter md:text-7xl lg:text-9xl">
             Six faces.

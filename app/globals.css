@@ -72,3 +72,36 @@
     @apply font-sans;
     }
 }
+
+/* What happens to the hero while you scroll. 100dvh is the moment when the next
+   section fills the screen, so 25dvh is a quarter of the way there.
+   Browsers that don't know scroll animations just scroll, without fading. */
+@supports (animation-timeline: scroll()) {
+  .hero-text,
+  .hero-picture {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll();
+  }
+  .hero-text {
+    animation-name: hero-fade-out;
+    animation-range: 25dvh 65dvh;
+  }
+  .hero-picture {
+    animation-name: hero-dim;
+    animation-range: 5dvh 85dvh;
+  }
+}
+
+@keyframes hero-fade-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes hero-dim {
+  to {
+    opacity: 0.2;
+  }
+}
