@@ -1,6 +1,6 @@
 "use client";
 
-import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import {
   useRef,
@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { Face } from "./colors";
 import { Cube } from "./cube";
+import { CubeLights } from "./cube-lights";
 import type { CubeState } from "./moves";
 import { ViewMenu } from "./view-menu";
 
@@ -55,18 +56,7 @@ export function CubeScene({
       {/* bottom-14 leaves room for the menu. */}
       <div className="absolute inset-x-0 top-0 bottom-14">
         <Canvas camera={{ position: [4.1, 3.9, 7.2], fov: 40 }}>
-          <ambientLight intensity={0.4} />
-          <directionalLight position={[4, 6, 5]} intensity={1.5} />
-
-          {/* Glowing panels around the cube. You only see them as reflections. */}
-          <Environment resolution={256}>
-            <Lightformer position={[0, 6, 0]} scale={[8, 8, 1]} intensity={1} />
-            <Lightformer position={[0, -6, 0]} scale={[8, 8, 1]} intensity={1} />
-            <Lightformer position={[-4, 2, 6]} scale={[5, 5, 1]} intensity={1} />
-            <Lightformer position={[7, 2, 0]} scale={[5, 5, 1]} intensity={1} />
-            <Lightformer position={[-7, 2, 0]} scale={[5, 5, 1]} intensity={1} />
-            <Lightformer position={[4, 2, -6]} scale={[5, 5, 1]} intensity={1} />
-          </Environment>
+          <CubeLights />
 
           <Cube
             cube={cube}

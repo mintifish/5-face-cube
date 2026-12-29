@@ -6,7 +6,13 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type { Group } from "three";
+import {
+  ExtrudeGeometry,
+  Quaternion,
+  Shape,
+  Vector3,
+  type Group,
+} from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { Face } from "./colors";
 import {
@@ -20,7 +26,6 @@ import {
   turnDirection,
   type Box,
   type CubeState,
-  type Vector,
 } from "./moves";
 
 // How long one turn takes, in seconds. Faster while more moves are waiting.
@@ -40,67 +45,106 @@ const keys: Record<string, Face> = {
   b: "back",
 };
 
-// Two shapes, made once and shared by the whole cube.
+// Two shapes, made once and shared by the whole cube. Same sizes as in the images.
 // The numbers are: width, height, depth, smoothness, corner radius.
-const boxShape = new RoundedBoxGeometry(0.98, 0.98, 0.98, 4, 0.08);
-const stickerShape = new RoundedBoxGeometry(0.94, 0.94, 0.94, 4, 0.15);
+const boxShape = new RoundedBoxGeometry(0.99, 0.99, 0.99, 5, 0.106);
+const stickerShape = makeStickerShape(0.415, 0.092);
 
-// One coloured sticker: a slightly smaller box that sticks out of the black one.
+// A flat square with rounded corners, made a little thick.
+// half: from the middle to the side. radius: how round the corners are.
+function makeStickerShape(half: number, radius: number) {
+  const inner = half - radius; // where the straight sides stop and the corners begin
+  const square = new Shape();
+  square.absarc(inner, -inner, radius, -Math.PI / 2, 0);
+  square.absarc(inner, inner, radius, 0, Math.PI / 2);
+  square.absarc(-inner, inner, radius, Math.PI / 2, Math.PI);
+  square.absarc(-inner, -inner, radius, Math.PI, Math.PI * 1.5);
+
+  return new ExtrudeGeometry(square, {
+    depth: 0.023,
+    curveSegments: 10,
+    // Only a hair of rounding on the edge, so it catches the light.
+    bevelSize: 0.0115,
+    bevelThickness: 0.0115,
+    bevelSegments: 3,
+  });
+}
+
+// The sticker is made facing the front. This turns it to face each side.
+const stickerTurns = Object.fromEntries(
+  faces.map((face) => [
+    face,
+    new Quaternion().setFromUnitVectors(
+      new Vector3(0, 0, 1),
+      new Vector3(...directions[face]),
+    ),
+  ]),
+) as Record<Face, Quaternion>;
+
+// One coloured sticker: a thin plate on the outside of the black box.
 function Sticker({
-  position,
+  face,
   color,
   onPress,
   onDrag,
 }: {
-  position: Vector;
+  face: Face;
   color: string;
-  onPress: () => void;
-  onDrag: () => void;
+  onPress?: () => void;
+  onDrag?: () => void;
 }) {
+  // From the middle of the box to its surface.
+  const [x, y, z] = directions[face];
+
   return (
     <mesh
       geometry={stickerShape}
-      position={position}
+      position={[x * 0.494, y * 0.494, z * 0.494]}
+      quaternion={stickerTurns[face]}
       onPointerDown={onPress}
       onPointerMove={onDrag}
     >
-      <meshStandardMaterial color={color} roughness={0.35} />
+      <meshPhysicalMaterial
+        color={color}
+        roughness={0.26}
+        specularIntensity={0.5} // less shine, so the colours stay strong
+      />
     </mesh>
   );
 }
 
 // One of the 27 small boxes. It only gets stickers on the sides that face outwards.
-function Cubie({
+// Without onPaint it's a cube to look at, not to paint.
+export function Cubie({
   box,
-  painting,
+  painting = false,
   onPaint,
 }: {
   box: Box;
-  painting: boolean;
-  onPaint: (box: Box, face: Face) => void;
+  painting?: boolean;
+  onPaint?: (box: Box, face: Face) => void;
 }) {
   const outsideFaces = faces.filter((face) => isOnFace(box, face));
 
   return (
     <group position={box.position}>
       <mesh geometry={boxShape}>
-        <meshStandardMaterial color="#0a0a0b" roughness={0.3} />
+        <meshPhysicalMaterial
+          color="#0a0a0b"
+          roughness={0.3}
+          specularIntensity={0.4} // less shine, so the gaps stay dark
+        />
       </mesh>
 
-      {outsideFaces.map((face) => {
-        // Push the sticker a little towards the side it belongs to.
-        const [x, y, z] = directions[face];
-
-        return (
-          <Sticker
-            key={face}
-            position={[x * 0.05, y * 0.05, z * 0.05]}
-            color={box.colors[face]}
-            onPress={() => onPaint(box, face)}
-            onDrag={() => painting && onPaint(box, face)}
-          />
-        );
-      })}
+      {outsideFaces.map((face) => (
+        <Sticker
+          key={face}
+          face={face}
+          color={box.colors[face]}
+          onPress={onPaint && (() => onPaint(box, face))}
+          onDrag={onPaint && (() => painting && onPaint(box, face))}
+        />
+      ))}
     </group>
   );
 }

@@ -41,13 +41,14 @@ export function PaintPanel({
   return (
     <div className="flex w-full flex-col gap-6 lg:w-88">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-medium">Paint your cube</h2>
+        <h2 className="text-lg font-bold">Paint your cube</h2>
         <p className="text-sm text-muted-foreground">
           Hold it with yellow on top and green facing you. Pick a colour, then
           drag across the stickers.
         </p>
       </div>
 
+      {/* Phones: one row of colours with a number below. Wider: two columns with names. */}
       <ToggleGroup
         type="single"
         variant="outline"
@@ -56,19 +57,22 @@ export function PaintPanel({
         value={selected}
         // Clicking the selected colour again sends "", so we keep the old one.
         onValueChange={(color) => color && onSelect(color)}
-        className="grid w-full grid-cols-2"
+        className="grid w-full grid-cols-6 gap-2 sm:grid-cols-2 sm:gap-4"
       >
         {paints.map((paint) => (
           <ToggleGroupItem
             key={paint.name}
             value={paint.color}
-            className="h-auto justify-start gap-3 rounded-[16px] p-2 text-left data-[state=on]:border-foreground"
+            className="h-auto min-w-0 flex-col gap-1 rounded-[12px] p-1 text-left data-[state=on]:border-foreground sm:flex-row sm:justify-start sm:gap-3 sm:rounded-[16px] sm:p-2"
           >
             <span
-              className="size-10 rounded-lg"
+              className="aspect-square w-full rounded-lg sm:size-10"
               style={{ backgroundColor: paint.color }}
             />
-            <span className="flex flex-col">
+            <span aria-hidden className="text-muted-foreground sm:hidden">
+              {8 - countStickers(boxes, paint.color)}
+            </span>
+            <span className="flex flex-col max-sm:sr-only">
               <span>{paint.name}</span>
               <span className="font-normal text-muted-foreground">
                 {leftText(8 - countStickers(boxes, paint.color))}

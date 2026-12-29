@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
+    --font-heading: var(--font-space-grotesk);
     --font-sans: var(--font-sans);
     --font-mono: var(--font-geist-mono);
     --color-blueprint: var(--blueprint);
@@ -68,8 +68,14 @@
   body {
     @apply bg-background text-foreground;
     }
+  /* 112.5% of the browser's 16px is 18px. Every text size and spacing that uses
+     rem grows with it, and people who set larger text in their browser keep it. */
   html {
     @apply font-sans;
+    font-size: 112.5%;
+    }
+  h1, h2, h3 {
+    @apply font-heading;
     }
 }
 

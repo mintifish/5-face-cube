@@ -25,14 +25,15 @@ export function ViewMenu({
       spacing={1}
       aria-label="Side to look at"
       value={value}
-      className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-[10px] border bg-card p-1"
+      className="absolute bottom-2 left-1/2 w-[calc(100%-1rem)] -translate-x-1/2 rounded-[10px] border bg-card p-1 sm:bottom-4 sm:w-fit"
     >
       {views.map((view) => (
         <ToggleGroupItem
           key={view.face}
           value={view.face}
           onClick={() => onPick(view.face)}
-          className="rounded-[6px] px-2 text-muted-foreground data-[state=on]:text-foreground sm:px-3"
+          // Bigger on phones, so it's easy to hit with a thumb.
+          className="h-10 flex-auto rounded-[6px] px-0 text-muted-foreground data-[state=on]:text-foreground sm:h-7 sm:flex-none sm:px-3"
         >
           {view.label}
         </ToggleGroupItem>

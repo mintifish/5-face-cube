@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/solve", label: "Solve" },
+  { href: "/watch-it-solve", label: "Watch it solve" },
   { href: "/how-its-built", label: "How it’s built" },
   { href: "/the-algorithm", label: "The algorithm" },
 ];
@@ -18,7 +19,7 @@ export function SiteHeader() {
 
   return (
     <header className="relative z-20 flex h-18 items-center justify-between px-6 md:h-22 md:px-16">
-      <Link href="/" className="text-sm font-medium">
+      <Link href="/" className="py-3 text-sm font-medium">
         5 Face Cube
       </Link>
 
@@ -51,7 +52,7 @@ export function SiteHeader() {
           <nav aria-label="Main" className="flex flex-col gap-6 px-6 pt-24">
             {links.map((link) => (
               <SheetClose key={link.href} asChild>
-                <Link href={link.href} className="text-4xl font-medium tracking-tight">
+                <Link href={link.href} className="font-heading text-4xl font-bold tracking-tight">
                   {link.label}
                 </Link>
               </SheetClose>

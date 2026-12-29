@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Watch it solve" };
+
+export default function WatchItSolvePage() {
+  return (
+    <section className="px-6 pt-16 md:px-16">
+      <h1 className="max-w-2xl text-4xl font-bold tracking-tighter text-balance md:text-7xl">
+        Watch it solve
+      </h1>
+    </section>
+  );
+}

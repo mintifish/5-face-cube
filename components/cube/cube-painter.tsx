@@ -39,7 +39,7 @@ export function CubePainter() {
 
   return (
     <>
-      <div className="relative min-h-96 flex-1 overflow-hidden rounded-3xl border bg-card">
+      <div className="relative min-h-88 flex-1 md:min-h-96 overflow-hidden rounded-3xl border bg-card">
         <CubeScene cube={cube} setCube={setCube} selected={selected} />
       </div>
       <PaintPanel

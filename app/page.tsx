@@ -1,7 +1,43 @@
 import { ArrowRightIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { YellowTurn } from "@/components/cube/yellow-turn";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+
+// The example turns in the "It works out the moves" card
+const moves = [
+  "D",
+  "R’",
+  "L’",
+  "D’",
+  "B",
+  "R2",
+  "B’",
+  "F",
+  "R’",
+  "L2",
+  "B’",
+  "F2",
+];
+
+// The title of a card that you can click. The link has an invisible layer (after:)
+// that covers the whole card, so you can click anywhere on it.
+function CardLink({ href, children }: { href: string; children: string }) {
+  return (
+    <h3 className="text-xl font-bold">
+      <Link
+        href={href}
+        className="outline-none after:absolute after:inset-0 after:rounded-[24px] focus-visible:after:inset-ring-2 focus-visible:after:inset-ring-ring"
+      >
+        {children}
+        {"\u00a0"}
+        <ArrowRightIcon className="inline size-5 text-muted-foreground transition group-hover/card:translate-x-1 group-hover/card:text-foreground" />
+      </Link>
+    </h3>
+  );
+}
 
 export default function HomePage() {
   return (
@@ -9,16 +45,25 @@ export default function HomePage() {
     <div className="relative -mt-18 md:-mt-22">
       {/* The picture stays still while you scroll, and gets darker. See .hero-picture in globals.css */}
       <div className="hero-picture sticky top-0 h-dvh">
-        <Image
-          src="/images/robot-hero.webp"
-          alt=""
-          fill
-          loading="eager"
-          decoding="sync" // show it together with the text, not a moment later
-          // Sent as it is: shrinking it turns the dark background into blocks.
-          unoptimized
-          className="object-cover"
-        />
+        <picture>
+          {/* Tall, narrow screens get their own picture, so the arms aren't cut off */}
+          <source
+            media="(max-aspect-ratio: 3/5)"
+            srcSet="/images/robot-hero-phone.webp"
+          />
+          <Image
+            src="/images/robot-hero.webp"
+            alt=""
+            fill
+            loading="eager"
+            decoding="sync" // show it together with the text, not a moment later
+            // Sent as it is: shrinking it turns the dark background into blocks.
+            unoptimized
+            className="object-cover"
+          />
+        </picture>
+        {/* Darker towards the bottom on phones, so the text is easy to read */}
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-background md:hidden" />
       </div>
 
       {/* The text moves up with the page and fades out. See .hero-text in globals.css */}
@@ -39,10 +84,101 @@ export default function HomePage() {
       </section>
 
       {/* Slides up over the hero */}
-      <section className="relative z-10 min-h-dvh rounded-t-3xl border-t bg-background px-6 pt-16 text-center">
-        <h2 className="text-3xl font-medium tracking-tight md:text-5xl">
+      <section className="relative z-10 flex min-h-dvh flex-col rounded-t-3xl border-t bg-background px-6 py-16 md:px-16">
+        <h2 className="text-3xl font-bold tracking-tight text-balance md:text-5xl">
           From your scramble to solved
         </h2>
+        {/* One column on small screens, two on wide ones */}
+        <div className="mt-12 grid flex-1 gap-6 lg:grid-cols-[3fr_2fr]">
+          <Card className="relative transition-shadow hover:ring-foreground/30 gap-0 rounded-[24px] p-2">
+            {/* The picture is absolute, so this box gives it a size */}
+            <div className="relative aspect-4/3 overflow-hidden rounded-[16px] lg:aspect-auto lg:flex-1">
+              <Image
+                src="/images/robot-solving.webp"
+                alt="the robot solving a cube"
+                fill
+                unoptimized // sent as it is, like the hero picture
+                className="object-cover"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5 p-4">
+              <CardLink href="/watch-it-solve">Watch it solve</CardLink>
+              <p className="text-muted-foreground">
+                Every turn plays on a 3D model of the robot. Pause it, step
+                through it or speed it up.
+              </p>
+            </div>
+          </Card>
+
+          <div className="flex flex-col gap-6">
+            <Card className="relative transition-shadow hover:ring-foreground/30 min-h-fit flex-1 flex-row items-center justify-between gap-0 rounded-[24px] p-2">
+              <div className="flex flex-1 flex-col gap-1.5 p-4">
+                <CardLink href="/solve">Paint your cube</CardLink>
+                <p className="text-muted-foreground">
+                  Pick a colour and drag across the stickers. No cube nearby?
+                  Let the site scramble one.
+                </p>
+              </div>
+              <Image
+                src="/images/cube-painting.webp"
+                alt=""
+                width={256}
+                height={256}
+                className="w-1/2 max-w-64"
+              />
+            </Card>
+
+            <Card className="relative transition-shadow hover:ring-foreground/30 min-h-fit flex-1 justify-between gap-6 rounded-[24px] p-2">
+              <div
+                aria-hidden
+                className="flex flex-wrap gap-2 px-4 pt-4 font-mono"
+              >
+                {moves.map((move, index) => (
+                  <span
+                    key={index}
+                    className={cn(
+                      "flex h-9 w-11 items-center justify-center rounded-lg bg-secondary",
+                      index === 0 &&
+                        "border bg-transparent text-muted-foreground", // done
+                      index === 1 && "bg-primary text-primary-foreground", // turning now
+                    )}
+                  >
+                    {move}
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-col gap-1.5 p-4">
+                <CardLink href="/the-algorithm">
+                  It works out the moves
+                </CardLink>
+                <p className="text-muted-foreground">
+                  The solver runs in your browser and only uses turns the motors
+                  can make.
+                </p>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+      {/* The text is above the cube on phones, and next to it on wider screens */}
+      <section className="relative z-10 flex min-h-dvh flex-col justify-center gap-12 bg-background px-6 py-16 md:flex-row md:items-center md:px-16">
+        <div className="flex flex-col items-start gap-6 md:flex-1">
+          <h2 className="text-3xl font-bold tracking-tight text-balance md:text-5xl">
+            There’s no motor for yellow
+          </h2>
+          <p className="max-w-120 text-pretty text-muted-foreground">
+            The top has to stay open so the cube can drop in. To turn yellow,
+            the robot moves the other five faces instead: thirteen turns for
+            one.
+          </p>
+          <Button asChild variant="outline" className="dark:bg-transparent">
+            <Link href="/how-its-built">
+              See how it works
+              <ArrowRightIcon data-icon="inline-end" />
+            </Link>
+          </Button>
+        </div>
+        <YellowTurn className="aspect-square w-full max-w-160 md:w-1/2 md:flex-1" />
       </section>
     </div>
   );
