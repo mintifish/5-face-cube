@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, MailIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { YellowTurn } from "@/components/cube/yellow-turn";
@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-// The example turns in the "It works out the moves" card
 const moves = [
   "D",
   "R’",
@@ -22,8 +21,6 @@ const moves = [
   "F2",
 ];
 
-// The title of a card that you can click. The link has an invisible layer (after:)
-// that covers the whole card, so you can click anywhere on it.
 function CardLink({ href, children }: { href: string; children: string }) {
   return (
     <h3 className="text-xl font-bold">
@@ -41,12 +38,10 @@ function CardLink({ href, children }: { href: string; children: string }) {
 
 export default function HomePage() {
   return (
-    // Pulled up by the height of the menu, so the picture starts behind it.
     <div className="relative -mt-18 md:-mt-22">
-      {/* The picture stays still while you scroll, and gets darker. See .hero-picture in globals.css */}
+      {/* Hero picture */}
       <div className="hero-picture sticky top-0 h-dvh">
         <picture>
-          {/* Tall, narrow screens get their own picture, so the arms aren't cut off */}
           <source
             media="(max-aspect-ratio: 3/5)"
             srcSet="/images/robot-hero-phone.webp"
@@ -56,17 +51,15 @@ export default function HomePage() {
             alt=""
             fill
             loading="eager"
-            decoding="sync" // show it together with the text, not a moment later
-            // Sent as it is: shrinking it turns the dark background into blocks.
+            decoding="sync"
             unoptimized
             className="object-cover"
           />
         </picture>
-        {/* Darker towards the bottom on phones, so the text is easy to read */}
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-background md:hidden" />
       </div>
 
-      {/* The text moves up with the page and fades out. See .hero-text in globals.css */}
+      {/* Hero text */}
       <section className="hero-text absolute inset-x-0 top-0 flex h-dvh flex-col justify-end px-6 pb-16 md:px-16">
         <div className="flex flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
           <h1 className="text-[15.5vw] leading-[0.9] font-bold tracking-tighter md:text-7xl lg:text-9xl">
@@ -83,21 +76,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Slides up over the hero */}
+      {/* From scramble to solved */}
       <section className="relative z-10 flex min-h-dvh flex-col rounded-t-3xl border-t bg-background px-6 py-16 md:px-16">
         <h2 className="text-3xl font-bold tracking-tight text-balance md:text-5xl">
           From your scramble to solved
         </h2>
-        {/* One column on small screens, two on wide ones */}
         <div className="mt-12 grid flex-1 gap-6 lg:grid-cols-[3fr_2fr]">
+          {/* Watch it solve card */}
           <Card className="relative transition-shadow hover:ring-foreground/30 gap-0 rounded-[24px] p-2">
-            {/* The picture is absolute, so this box gives it a size */}
             <div className="relative aspect-4/3 overflow-hidden rounded-[16px] lg:aspect-auto lg:flex-1">
               <Image
                 src="/images/robot-solving.webp"
                 alt="the robot solving a cube"
                 fill
-                unoptimized // sent as it is, like the hero picture
+                unoptimized
                 className="object-cover"
               />
             </div>
@@ -111,6 +103,7 @@ export default function HomePage() {
           </Card>
 
           <div className="flex flex-col gap-6">
+            {/* Paint your cube card */}
             <Card className="relative transition-shadow hover:ring-foreground/30 min-h-fit flex-1 flex-row items-center justify-between gap-0 rounded-[24px] p-2">
               <div className="flex flex-1 flex-col gap-1.5 p-4">
                 <CardLink href="/solve">Paint your cube</CardLink>
@@ -128,6 +121,7 @@ export default function HomePage() {
               />
             </Card>
 
+            {/* The algorithm card */}
             <Card className="relative transition-shadow hover:ring-foreground/30 min-h-fit flex-1 justify-between gap-6 rounded-[24px] p-2">
               <div
                 aria-hidden
@@ -139,8 +133,8 @@ export default function HomePage() {
                     className={cn(
                       "flex h-9 w-11 items-center justify-center rounded-lg bg-secondary",
                       index === 0 &&
-                        "border bg-transparent text-muted-foreground", // done
-                      index === 1 && "bg-primary text-primary-foreground", // turning now
+                        "border bg-transparent text-muted-foreground",
+                      index === 1 && "bg-primary text-primary-foreground",
                     )}
                   >
                     {move}
@@ -160,7 +154,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      {/* The text is above the cube on phones, and next to it on wider screens */}
+      {/* No motor for yellow */}
       <section className="relative z-10 flex min-h-dvh flex-col justify-center gap-12 bg-background px-6 py-16 md:flex-row md:items-center md:px-16">
         <div className="flex flex-col items-start gap-6 md:flex-1">
           <h2 className="text-3xl font-bold tracking-tight text-balance md:text-5xl">
@@ -179,6 +173,35 @@ export default function HomePage() {
           </Button>
         </div>
         <YellowTurn className="aspect-square w-full max-w-160 md:w-1/2 md:flex-1" />
+      </section>
+      {/* About me */}
+      <section className="relative flex z-10 bg-background px-6 py-16 pb-32 md:px-16">
+        <div className="md:flex-1">
+          <h2 className="text-3xl font-bold tracking-tight text-balance md:text-5xl">
+            About me
+          </h2>
+        </div>
+        <div className="md:flex-1">
+          <h3>
+            I'm Tian. 5 Face Cube is how I'm learning web development: one
+            project that goes from the design of a robot to the solver and the
+            site around it.
+          </h3>
+          <div className="pt-4 gap-2 flex flex-row">
+            <Button asChild variant="outline">
+              <a href="https://github.com/mintifish">
+                GitHub
+                <ArrowUpRightIcon data-icon="inline-end" />
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <a href="mailto:tian.hrovat28@gmail.com">
+                Email me
+                <MailIcon data-icon="inline-end" />
+              </a>
+            </Button>
+          </div>
+        </div>
       </section>
     </div>
   );

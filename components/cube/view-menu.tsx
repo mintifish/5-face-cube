@@ -10,7 +10,6 @@ const views: { face: Face; label: string }[] = [
   { face: "down", label: "Bottom" },
 ];
 
-// The little menu under the cube. value is "" when no view is picked.
 export function ViewMenu({
   value,
   onPick,
@@ -32,7 +31,6 @@ export function ViewMenu({
           key={view.face}
           value={view.face}
           onClick={() => onPick(view.face)}
-          // Bigger on phones, so it's easy to hit with a thumb.
           className="h-10 flex-auto rounded-[6px] px-0 text-muted-foreground data-[state=on]:text-foreground sm:h-7 sm:flex-none sm:px-3"
         >
           {view.label}

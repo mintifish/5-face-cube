@@ -15,9 +15,6 @@ import { CubeLights } from "./cube-lights";
 import type { CubeState } from "./moves";
 import { ViewMenu } from "./view-menu";
 
-// Where the camera goes for each view, in degrees.
-// around: 0 is straight in front of green. down: 0 is straight above the cube.
-// The extra 30 degrees keep a second side in view, so the cube still looks 3D.
 const views: Record<Face, { around: number; down: number }> = {
   front: { around: 30, down: 65 },
   right: { around: 120, down: 65 },
@@ -27,7 +24,6 @@ const views: Record<Face, { around: number; down: number }> = {
   down: { around: 15, down: 160 },
 };
 
-// The "film set": camera, lights and mouse control. The cube itself is in cube.tsx.
 export function CubeScene({
   cube,
   setCube,
@@ -37,13 +33,11 @@ export function CubeScene({
   setCube: Dispatch<SetStateAction<CubeState>>;
   selected: string;
 }) {
-  // Dragging on the cube paints. Dragging next to it spins the cube.
   const [painting, setPainting] = useState(false);
 
   const [view, setView] = useState<Face | "">("front");
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
 
-  // The controls glide to the new angle by themselves.
   function showView(face: Face) {
     const { around, down } = views[face];
     controls.current?.setAzimuthalAngle((around * Math.PI) / 180);
@@ -53,7 +47,7 @@ export function CubeScene({
 
   return (
     <div className="absolute inset-0">
-      {/* bottom-14 leaves room for the menu. */}
+      {/* 3D cube */}
       <div className="absolute inset-x-0 top-0 bottom-14">
         <Canvas camera={{ position: [4.1, 3.9, 7.2], fov: 40 }}>
           <CubeLights />
@@ -74,6 +68,7 @@ export function CubeScene({
           />
         </Canvas>
       </div>
+      {/* View menu */}
       <ViewMenu value={view} onPick={showView} />
     </div>
   );

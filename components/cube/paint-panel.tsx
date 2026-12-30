@@ -14,7 +14,6 @@ const paints = [
   { name: "Orange", color: faceColors.right },
 ];
 
-// 8 of each colour, not 9: the centres are already there.
 function leftText(left: number) {
   return left < 0 ? `${-left} too many` : `${left} left`;
 }
@@ -40,6 +39,7 @@ export function PaintPanel({
 
   return (
     <div className="flex w-full flex-col gap-6 lg:w-88">
+      {/* Title and instructions */}
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-bold">Paint your cube</h2>
         <p className="text-sm text-muted-foreground">
@@ -48,14 +48,13 @@ export function PaintPanel({
         </p>
       </div>
 
-      {/* Phones: one row of colours with a number below. Wider: two columns with names. */}
+      {/* Colours */}
       <ToggleGroup
         type="single"
         variant="outline"
         spacing={4}
         aria-label="Colour to paint with"
         value={selected}
-        // Clicking the selected colour again sends "", so we keep the old one.
         onValueChange={(color) => color && onSelect(color)}
         className="grid w-full grid-cols-6 gap-2 sm:grid-cols-2 sm:gap-4"
       >
@@ -81,6 +80,7 @@ export function PaintPanel({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
+      {/* Progress */}
       <div className="flex flex-col gap-2">
         <div className="flex justify-between text-muted-foreground">
           <span>Stickers painted</span>
@@ -89,6 +89,7 @@ export function PaintPanel({
         <Progress value={(painted / 48) * 100} />
       </div>
 
+      {/* Buttons */}
       <div className="flex flex-col gap-3">
         <Button size="lg" disabled={!canSolve} onClick={onSolve}>
           Solve
